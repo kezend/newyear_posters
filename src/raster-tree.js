@@ -1,4 +1,5 @@
 import {globeKey} from './surfaces.js'
+import {giftPreview} from './gift-preview.js'
 import {sketch} from './show-menu.js'
 import {eyeX,eyeY} from './suspension.js'
 import * as T from 'three'
@@ -111,6 +112,12 @@ export class RasterTree{
       const px=m.f*m.h/g.camera.position.z;
       ctx.translate(.5*m.w-px*g.camera.position.x,.5*m.h+px*g.camera.position.y);
       const key=v.form.id;
+      if(key==='gift'){
+        ctx.translate(g.camera.position.x*px,-g.camera.position.y*px);
+        ctx.scale(px,-px);
+        giftPreview(ctx,s.calm?v.form.still:v.t,v.entry,matrix,g.camera.position.z,v.objects.tall);
+        ctx.restore();return;
+      }
       if(globeKey(key)){
         // A glass shell keeps its circular silhouette at any azimuth.
         const pitch=stage.root.rotation.x,cy=key==='globe'?.361:-.295;

@@ -9,7 +9,7 @@ const acts=[
   ['globe','Снежный шар',7.7,2,'#afd9ff'],
   ['crystal','Стеклянный шар',7.44,4,'#ffdfb1'],
   ['lights','Гирлянда',11.64,1,'#ffce75'],
-  ['gift','Подарок',10.82,7,'#ffc267'],
+  ['gift','Подарок',10.82,0,'#ffc267'],
   ['carousel','Карусель',10.3,0,'#f1c687'],
   ['fan','Веер',11.47,4,'#ffb478'],
   ['domino','Домино',10.68,4,'#c1eaff'],
@@ -27,7 +27,7 @@ export function drape(x,row,t){
 }
 export const loop=x=>x-Math.floor(x);
 function entryPose(e,j,t,x,y,z,h,rx,ry,rz,a){
-  const delay=e===7?.35+(j%5)*.059+(j<5?0:.199):e===1?.16*(j%5)+.18*Math.floor(j/5):.084*j;
+  const delay=e===1?.16*(j%5)+.18*Math.floor(j/5):.084*j;
   const phase=clamp((t-delay)/1.73);
   const u=clamp(phase/.834);
   if(phase>=1)return {x,y,z,h,rx,ry,rz,a};
@@ -43,10 +43,6 @@ function entryPose(e,j,t,x,y,z,h,rx,ry,rz,a){
     case 4:
       ry+=b*1.61*(j%2?1:-1);rx+=b*.29;z-=b*3.08;rz+=c*.113;
       break;
-    case 7:{
-      x*=1-b;y=mix(y,-2.69,b)+1.036*c;z=mix(z,-.411,b)+1.67*c;
-      rz+=(j%5-2)*c*.511;ry+=b*1.32;h*=1-.61*b;break;
-    }
   }
   h*=.103+.897*smooth(.18,.969,phase);
   return {x,y,z,h,rx,ry,rz,a};
@@ -74,9 +70,47 @@ export function firPose(i,clock,t){
   return firMount({x,y:y+f*base[1],z,rx,ry,rz,h:1.54*(.78+.22*f),a:smooth(0,.55,t+.055),j},row,flat,y,f);
 }
 
+// The back row rises first. Keep separate launch slots inside the box,
+// then ease each sheet outwards before it opens to its full height.
+// Number of prints in a row, first lift, travel time, and the final arc.
+// Portrait screens get a third row so the paper stays readable on phones.
+const rows=[
+  {n:4,delay:.852,flight:1.412,from:-.265,x:2.143,y:2.591,z:-.457,h:1.851},
+  {n:6,delay:1.19,flight:1.202,from:.519,x:1.643,y:.381,z:.98,h:1.544}
+];
+const tallRows=[
+  {n:3,delay:.842,flight:1.551,from:-.416,x:2.324,y:4.014,z:-.599,h:2.236},
+  {n:3,delay:1.067,flight:1.366,from:.06,x:2.254,y:1.546,z:.182,h:2.072},
+  {n:4,delay:1.263,flight:1.274,from:.584,x:1.777,y:-.902,z:.986,h:1.887}
+];
+function giftPose(j,t,entry,tall){
+  const arcs=tall?tallRows:rows;
+  let index=0,slot=j;
+  while(slot>=arcs[index].n)slot-=arcs[index++].n;
+  const row=arcs[index];
+  const u=slot-(row.n-1)*.5;
+  const near=row.from>.3;
+  const delay=row.delay+.051*Math.abs(u)+.012*u;
+  const q=clamp((entry-delay)/row.flight);
+  const reach=1-pow(1-q,near?1.758:2.45),rise=1-pow(1-q,near?4.764:3.31);
+  const breath=t*.839+.79*j;
+  const h=row.h*(.095+.905*smooth(.061,.933,q));
+  const X=u*row.x+.041*sin(breath);
+  const Y=row.y-(near?.058:.113)*u*u+.055*cos(breath);
+  const Z=row.z-(near?.145:.19)*u*u;
+  const x=mix((tall?1.72:1.42)+u*(near?.322:.437),X,reach);
+  const y=mix(tall?-3.633:-1.972,Y,rise)+.248*sin(Math.PI*q)*(1-q);
+  const z=mix(row.from,Z+.099*sin(breath),reach);
+  const sail=sin(q*Math.PI)*(1-q);
+  const rx=-.058+.071*cos(breath*.811)-.264*sail;
+  const ry=-.116*u+.12*sin(breath)+.511*sail*Math.sign(u);
+  const rz=-u*((near?.104:.16)+.192*sail)+.034*sin(1.26*breath);
+  return bindSheet('gift',{x,y,z,h,rx,ry,rz,a:smooth(0,.103,q)},j,t);
+}
+
 // Card positions are shared by the live scene, interactive thumbnails and
 // the Canvas fallback. Phase t is frozen while a visitor examines a print.
-export function pose(form,i,t,entry=Infinity){
+export function pose(form,i,t,entry=Infinity,tall=false){
   const j=sequence.indexOf(i),row=Math.floor(j/5),col=j%5,side=row?1:-1;
   let x=0,y=0,z=0,h=1.43,rx=0,ry=0,rz=0,a=1;
   const f=t*.64+j*2.37;
@@ -89,12 +123,7 @@ export function pose(form,i,t,entry=Infinity){
       x=knot+.99*sin(sway);y=drape(knot,row,t)-1.166*cos(sway);z=.16*cos(f)+.26;
       h=1.891;ry=.162*cos(f);rz=sway;break;
     }
-    case 'gift':{
-      const f=t*.76+j*2.831,u=col-2;
-      x=u*1.981+side*.178+.136*sin(f);
-      y=(row?-.59:1.963)+.284*cos(u*1.477+t*.892+row);
-      z=.57+.516*cos(u*1.67+t*.611);rz=.119*sin(f*.88);ry=.171*sin(f);h=1.688;break;
-    }
+    case 'gift':return giftPose(j,t,entry,tall);
     case 'carousel':return carouselPose(j,t,entry);
     case 'fan':return fanPose(j,t,entry);
     case 'domino':{

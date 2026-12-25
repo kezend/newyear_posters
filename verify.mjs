@@ -1,5 +1,7 @@
 // Geometry and content checks for the hosted source. Run with npm test from this directory.
 import assert from 'node:assert/strict';
+import {Group,Matrix4,Vector3} from 'three';
+import {gift,placeGift} from './src/festivities.js';
 import {accessSync,readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {lookDelta,followPlayer,treePointerGain} from './src/player.js';
@@ -290,23 +292,51 @@ for(let i=0;i<36;i++){
 }
 console.log('Walk verified along four axes and both bypasses. '+checked+' gallery pairs, nearest repeat '+closest.toFixed(2)+' units.');
 
+// Check clearances throughout the launch, in the moving shells' local space.
+const parcel=gift(new Group());
+const inverseBase=new Matrix4(),inverseLid=new Matrix4(),point=new Vector3();
+function moveParcel(t,tall,entering){
+ parcel.tall=tall;
+ placeGift(parcel,entering?t+.404:t,entering?t:t+4);
+ parcel.body.updateMatrix();parcel.lid.updateMatrix();
+ assert(parcel.body.scale.equals(parcel.lid.scale),'Lid must keep its fit');
+ inverseBase.copy(parcel.body.matrix).invert();
+ inverseLid.copy(parcel.lid.matrix).invert();
+}
+function checkClearance(card,t){
+ for(const pos of card.grid){
+   point.fromArray(pos).applyMatrix4(inverseBase);
+   const a=abs(point.x),b=abs(point.z);
+   if(a<1.51&&b<1.01&&abs(point.y)<.757)
+     assert(a<=1.434&&b<=.934&&point.y>=-.681,'Box contact at '+t);
+   point.fromArray(pos).applyMatrix4(inverseLid);
+   assert(abs(point.x)>1.625||abs(point.y)>.233||abs(point.z)>1.125,'Lid contact at '+t);
+   assert(abs(point.x)>1.33||point.y<.22||point.y>.93||point.z<-.44||point.z>1.38,'Bow contact at '+t);
+ }
+}
+
 const seen=new Set();
 let count=0,steps=0;
-for(const form of forms.filter(filter)){
+for(const form of forms.filter(filter))for(const tall of form.id==='gift'?[false,true]:[false]){
  for(const entering of [true,false]){
   const frames=entering?1650:890;
   for(let f=0;f<Math.ceil(frames*fraction);f++){
    const t=f*(entering?.002:.077)/fraction;
+   if(form.id==='gift')moveParcel(t,tall,entering);
    const cards=[];
    for(let i=0;i<10;i++){
-     const p=pose(form,i,t,entering?t:Infinity);
+     const p=pose(form,i,t,entering?t:Infinity,tall);
      assert([p.x,p.y,p.z,p.h,p.rx,p.ry,p.rz,p.a].every(Number.isFinite),form.id);
-     if(p.a>.048)cards.push(sample(p,i,form));
+     if(p.a>.048){
+       const card=sample(p,i,form);
+       if(form.id==='gift')checkClearance(card,t);
+       cards.push(card);
+     }
    }
    steps++;
    for(let j=1;j<cards.length;j++)for(let i=0;i<j;i++){
     count++;
-    const a=cards[i],b=cards[j],key=[form.id,+entering,a.i,b.i].join("/");
+    const a=cards[i],b=cards[j],key=[form.id,+tall,+entering,a.i,b.i].join("/");
     if(!seen.has(key)&&hit(a,b)){
       seen.add(key);console.log('contact',key,t.toFixed(4));
     }

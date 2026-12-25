@@ -1,63 +1,77 @@
-import {brass} from './ornaments.js'
-import {smooth} from './math.js'
-import {metal} from './glasshouse.js'
-import {batch,group,box,ball,ribbon,loopWire,ruby} from './miniature.js'
-import {gold,pink} from './radiance.js'
+import {mix,smooth} from './math.js'
+import {group} from './miniature.js'
+import {gold,white} from './radiance.js'
 import {loop,tau} from './repertoire.js'
-const {sin,cos,PI}=Math;
-function bow(parent){
-  const g=group(parent,0,0,0);
-  const silk=ruby();
-  for(const s of [-1,1]){
-    // A folded strip, with a narrow brass selvedge and a proper return
-    // through the knot, keeps its thickness in profile.
-    const loop=[[.12,.09,.11],[1.55,1.45,.29],[3.99,2.224,-.12],[4.68,1.523,-.13],[4.45,.25,-.01],
-       [3.736,-.694,.275],[2.62,-.493,.379],[1.67,-.116,.107],[.113,-.011,-.009]];
-    ribbon(g,loop.map(([x,y,z])=>[s*x,y,z]),.79,silk,u=>s*(.211+2.94*u-.27*sin(u*6.28)),true);
-    const tip=[[.061,-.118,-.35],[1.227,-1.273,-.174],[2.558,-2.787,.074],[3.746,-2.886,-.29],[4.43,-3.379,-.62]];
-    ribbon(g,tip.map(([x,y,z])=>[x*s,y,z]),.581,silk,u=>s*(.05+1.24*sin(u*4.078)),true);
-  }
-  ball(g,[0,0,.416],[.696,.824,.642],silk,45);
-  for(const d of [-.34,.34])loopWire(g,[d,0,.416],.671,.023).rotation.y=PI*.5;
-  batch(g);
-  g.scale.setScalar(.242);
-  return g;
-}
+import {wrapGift} from './wrapping.js'
+
+const {sin,cos,exp,PI}=Math;
+
 export function gift(parent){
-  const body=group(parent,0,-2.824,0);
-  const lid=group(parent,0,-2.071,-.37);
-  const velvet=ruby(),dark=metal([.327,.016,.038],.27,.13);
-  box(body,[0,-.487,0],3.057,.14,2.147,dark);
-  for(const s of [-1,1]){
-    box(body,[s*1.469,.013,0],.124,1.15,2.125,velvet);
-    box(body,[s*1.541,.013,0],.037,1.163,.461);
-    box(body,[0,.014,s*1.021],3.044,1.15,.096,velvet);
-    box(body,[0,.018,s*1.08],.462,1.166,.029);
-    box(body,[0,.52,s*1.071],3.04,.043,.04);
-    box(body,[0,-.453,s*1.071],3.04,.024,.04);
-    for(let i=0;i<7;i++)for(const x of [-1,1])ball(body,[x*(.37+i*.166),.394,s*1.079],.021,brass,9);
-  }
-  box(lid,[0,0,0],3.213,.361,2.276,velvet);
-  box(lid,[0,-.164,0],3.23,.047,2.293);
-  box(lid,[0,.022,0],3.234,.36,.483);
-  box(lid,[0,.022,0],.49,.365,2.304);
-  box(body,[0,.278,0],2.819,.087,1.954,metal([.197,.017,.018],.07));
-  const knot=bow(lid);knot.position.set(0,.398,0);
-  batch(body);batch(lid);
-  return {body,lid};
+  const body=group(parent),lid=group(parent);
+  const unseal={value:0};
+  wrapGift(body,lid,unseal);
+  return {body,lid,unseal};
 }
+
+export function placeGift(o,t,entry){
+  // Both shells share a rigid transform until the skirt has left the rim.
+  // Only the framing changes scale, never the lid relative to its base.
+  const lifted=smooth(.23,.69,entry);
+  const slide=smooth(.48,1.38,entry);
+  const turn=smooth(.65,1.55,entry);
+  const pullBack=smooth(.19,.94,entry);
+  const drop=smooth(.901,1.589,entry);
+  const settle=Math.min(3,Math.max(0,entry-1.589));
+  const bounce=.106*Math.abs(sin(settle*13.6))*exp(-5.5*settle);
+  const breathe=.022*sin(t*.83)*smooth(2.5,3.9,entry);
+  const scale=1.71-.71*pullBack;
+  const dx=o.tall?.30:0,dy=o.tall?-1.661:0;
+  const x=mix(0,1.435+dx,pullBack),y=mix(-.51,-2.435+dy,pullBack);
+  const tilt=.30-.105*pullBack,yaw=-.496+.146*pullBack;
+  o.body.scale.setScalar(scale);
+  o.body.position.set(x,y+breathe,0);
+  o.body.rotation.set(tilt,yaw,0,'XYZ');
+  const step=scale*(.875+.845*lifted);
+  o.lid.scale.setScalar(scale);
+  o.lid.position.set(
+    mix(x,-2.307+dx,slide),
+    mix(y+cos(tilt)*step+.594*sin(PI*slide),-2.181+dy,drop)+bounce+breathe,
+    sin(tilt)*step+.75*sin(slide*PI)+.787*sin(drop*PI)+.078*slide
+  );
+  o.lid.rotation.set(mix(tilt,1.214,turn)-.212*sin(PI*turn)+bounce*.32,
+    mix(yaw,.233,turn)+.115*sin(PI*slide),
+    .063*turn+.233*sin(PI*slide)-.43*bounce,'XYZ');
+  o.unseal.value=smooth(.26,.67,entry);
+  return step;
+}
+
 export function openGift(b,o,t,entry){
-  const p=smooth(.142,1.421,entry);
-  o.body.rotation.set(-.092,.101+.095*sin(.719*t),.022);
-  o.lid.position.set(-3.253*p,-2.014+1.165*sin(PI*p)-.761*p,-.318+.238*p);
-  o.lid.rotation.set(.13+.071*p,.099-.44*p,.417*p);
-  o.lid.scale.setScalar(1-.24*p);
-  b.burst([0,-1.94,.019],entry-.46,2.198,gold,4,273);
-  for(let i=0;i<419;i++){
-    const u=loop(t*(.141+.163*b.seed[499+i])+b.seed[i]);
-    const a=tau*b.seed[i+921]+.941*t;
-    const r=.883+u*(2.49+1.75*b.seed[i+1172]);
-    b.dot([sin(a)*r,-2.49+5.919*u,cos(a)*.41],.034+.098*b.seed[750+i],i%4?gold:pink,sin(PI*u)*.887,i%12?0:1);
+  const step=placeGift(o,t,entry);
+  const {x,y}=o.body.position;
+  if(entry<=.38)return;
+  const origin=[x,y+step*.475,.22];
+  const shine=smooth(.38,.97,entry);
+  const flash=exp(-Math.pow((entry-.883)*4.6,2));
+  b.dot(origin,3.6,gold,.235*shine+.57*flash);
+  b.burst([x,y+.855,.173],entry-.786,1.823,gold,4,110);
+  // Dust rises through the opening, with depth on both sides of the prints.
+  const warm=[1,.819,.51];
+  for(let i=0;i<248;i++){
+    const u=loop(t*(.169+.211*b.seed[499+i])+b.seed[i]);
+    const alpha=smooth(.39,1.07,entry-u*.97);
+    if(!alpha)continue;
+    const a=tau*b.seed[i+921]+.351*t+1.73*u;
+    const r=(.28+.82*b.seed[i+1172])*(.97+(o.tall?2.61:3.79)*u);
+    const at=[x*(1-u)+sin(a)*r,y+.678+(o.tall?7.83:4.813)*u,cos(a)*(.59+.79*u)];
+    const power=alpha*(.45+.49*sin(PI*u))*(1-smooth(.59,1,u))*(.672+.306*sin(3.81*t+i));
+    const size=.049+.089*b.seed[750+i];
+    if(i%19===0)b.jewel(at,size*1.54,warm,power);
+    else b.dot(at,size,i%4?gold:white,power);
   }
-  b.jewel([0,-2.302,.524],1.195,gold,.69+.199*sin(2.24*t));
+  // Broad, overlapping pools illuminate the recess without a row of bulbs.
+  for(let i=-8;i<=8;i++){
+    const k=i/8;
+    const at=[x+1.05*k,y+.687+.063*sin(1.52*t+5*k),.22+.353*k];
+    b.dot(at,1.145+.508*flash,warm,(.061+.066*flash)*(1-.79*k*k)*shine,-1);
+  }
 }

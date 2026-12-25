@@ -1,3 +1,4 @@
+import {giftPreview} from './gift-preview.js'
 import {forms,pose,tau,drape} from './repertoire.js'
 import {contact,fanMotion,fanPoint,fanPivot,carouselPoint} from './surfaces.js'
 import {works,setPreview} from './works.js'
@@ -51,14 +52,7 @@ export function sketch(ctx,key,cards,t,col,ceiling=6){
         for(let i=0;i<38;i++){const x=i*.31-5.8;spark(x,drape(x,k,t),.151+.066*sin(i+t))}
       }
       break;
-    case 'gift':
-      ctx.fillStyle='#b12839';ctx.fillRect(-1.56,-3.35,3.12,1.22);
-      ctx.fillStyle=col;ctx.fillRect(-.224,-3.35,.448,1.22);
-      line(-1.56,-2.26,1.56,-2.26);
-      ctx.save();ctx.translate(-3.297,-2.583);ctx.rotate(.41);
-      ctx.fillStyle='#b12839';ctx.fillRect(-1.39,-.16,2.78,.32);
-      for(const d of [-1,1])ring(.342*d,.411,.299);
-      ctx.restore();spark(0,-2.117,.621);break;
+    case 'gift':giftPreview(ctx,t);break;
     case 'fan':{
       const m=fanMotion(t);
       for(let i=-5;i<5;i++){
