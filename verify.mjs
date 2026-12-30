@@ -27,6 +27,23 @@ const startBytes=['index.html','style.css','gallery.min.js'].reduce((n,path)=>n+
 assert(startBytes<650000,'Initial scene exceeds 650 kB');
 assert(!/<(?:link|script)[^>]+(?:-detail\.|\/vision\/)/.test(asset('index.html').toString()));
 console.log('Initial scene including all ten thumbnails (gzip):',startBytes,'bytes');
+
+// The plane opens the credits directly, without a visible label or heading.
+const contactPage=asset('index.html').toString();
+const contactButton=contactPage.match(/<button\b[^>]*\bid="contacts"[^>]*>[\s\S]*?<\/button>/)?.[0]||'';
+assert.match(contactButton,/data-icon="plane"/);
+assert.match(contactButton,/aria-label="Контакты"/);
+assert.match(contactButton,/aria-controls="channels"/);
+assert.equal(contactButton.replace(/<[^>]*>/g,'').trim(),'');
+const contactDialog=contactPage.match(/<dialog\b[^>]*\bid="channels"[^>]*>([\s\S]*?)<\/dialog>/)?.[1]||'';
+assert.doesNotMatch(contactDialog,/<h[1-6]\b|Каналы в Telegram|data-icon="plane"/i);
+const channels=Array.from(contactDialog.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>\s*<strong>([^<]+)<\/strong>/g),m=>[m[2],m[1]]);
+assert.deepEqual(channels,[
+  ['Ярослав Субботин','https://t.me/scholar_kebab'],
+  ['Марина Устиновская','https://t.me/sakelta']
+]);
+console.log('Icon-only contact button and both Telegram credits verified.');
+
 assert.equal(new Set(works.map(w=>w.movie+'/'+w.artist)).size,works.length);
 assert.deepEqual(forms.map(f=>f.id),['fir','globe','crystal','lights','gift','carousel','fan','domino']);
 assert.equal(new Set(forms.map(f=>f.id)).size,forms.length);
