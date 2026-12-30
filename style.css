@@ -293,19 +293,19 @@ html,body,#loading{background-color:#000}
 }
 
 /* The selected view keeps a narrow white baseline. */
-:is(#modes,.topTools,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button::before,
+:is(.top,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button::before,
 #exitRoom::before,#leave::before,#flip::before,.dialogHead .ctl::before,.sample::before,.tile::before{
   content:"";position:absolute;left:50%;bottom:0;width:22px;height:1.5px;
   background:currentColor;transform:translateX(-50%) scaleX(.28);opacity:0;pointer-events:none;
   transition:transform .21s cubic-bezier(.17,.77,.26,1),opacity .15s ease
 }
-:is(#modes,.topTools,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button:is(:focus-visible,:active,[aria-expanded=true],[aria-pressed=true])::before,
+:is(.top,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button:is(:focus-visible,:active,[aria-expanded=true],[aria-pressed=true])::before,
 #exitRoom:is(:focus-visible,:active)::before,#leave:is(:focus-visible,:active)::before,#flip:is(:focus-visible,:active,[aria-pressed=true])::before,
 .dialogHead .ctl:focus-visible::before,.sample:is(:focus-visible,[aria-current=true])::before,
 .tile:is(:focus-visible,[aria-current=true])::before{opacity:1;transform:translateX(-50%) scaleX(1)}
 #modes button[aria-pressed=true]::before{width:25px;height:2px}
 @media(hover:hover){
-  :is(#modes,.topTools,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button:enabled:hover::before,
+  :is(.top,.bottom,.centerMessage,#stageActions,#reels,.zoomControls,#tracking) button:enabled:hover::before,
   #exitRoom:hover::before,#leave:hover::before,#flip:hover::before,.dialogHead .ctl:hover::before,.sample:hover::before,.tile:hover::before{
     opacity:1;transform:translateX(-50%) scaleX(1)
   }
@@ -442,4 +442,69 @@ html,body,#loading{background-color:#000}
 }
 @media(forced-colors:active){
   button[aria-pressed=true],button[aria-current=true]{outline:2px solid CanvasText;outline-offset:2px}
+}
+
+/* Separate control for the two Telegram channels. */
+#gallery #contacts .ico{width:27px;height:27px;transition:transform .28s cubic-bezier(.2,.8,.26,1)}
+@media(hover:hover){
+  #contacts:hover .ico{transform:translate(2px,-2px) rotate(-7deg)}
+}
+@media(min-width:520px) and (max-width:795px){
+  #modes{position:absolute;left:50%;transform:translateX(-50%)}
+}
+@media(max-width:519px){
+  #contacts{position:absolute;top:calc(100% + 6px);left:0}
+  #gallery #contacts .ico{width:25px;height:25px}
+  #gallery:not(.playing):not(.viewing) #toast{top:calc(var(--t) + 2 * var(--round) + 14px)}
+}
+/* Film credits. The name, attribution and handle are one link. */
+#channels{
+  inset:0;position:fixed;max-width:none;max-height:none;margin:0;width:100%;height:100%;
+  padding:calc(var(--t) + 52px) var(--right) max(36px,var(--b)) var(--left);
+  text-align:center;background:transparent;overflow-y:auto
+}
+#channels::backdrop{background:rgba(0,0,0,.79);-webkit-backdrop-filter:blur(23px);backdrop-filter:blur(23px)}
+@keyframes creditsFade{from{opacity:0}to{opacity:1}}
+html:not(.still) #channels[open]::backdrop{animation:creditsFade .21s ease-out}
+#channels[open]{display:flex;flex-direction:column;animation:none}
+#channels [data-close]{
+  position:fixed;right:var(--right);top:var(--t);z-index:1;
+  filter:var(--outline);transition:transform .2s
+}
+#channels [data-close] .ico{width:26px;height:26px}
+.credits{
+  display:grid;justify-items:center;gap:clamp(28px,6.3dvh,72px);margin:auto;max-width:100%;
+  flex:none;pointer-events:none;padding-bottom:clamp(0px,5dvh,48px)
+}
+.credits a{display:flex;pointer-events:auto;flex-direction:column;align-items:center;gap:12px;text-decoration:none;max-width:100%;color:#fff}
+.credits a:focus-visible{outline:2px solid currentColor;outline-offset:7px}
+.credits strong{font-weight:540;font-size:clamp(1.625rem,min(7.85vw,5.7dvh),3.25rem);letter-spacing:-.05em;line-height:1.08}
+.credits .role{font-size:clamp(.9375rem,1.9dvh,1.1875rem);letter-spacing:-.013em;line-height:1.38;color:#d4d4d4}
+.credits .channel{
+  display:inline-flex;align-items:center;gap:4px;font-weight:525;font-size:clamp(.96875rem,2dvh,1.1875rem);
+  letter-spacing:-.015em;line-height:1.6;border-bottom:1px solid #ffffff75;transition:border-color .2s
+}
+.channel .ico{width:1em;height:1em;stroke-width:2;transition:transform .2s}
+.credits a:is(:focus-visible,:active) .channel{border-color:#fff}
+@media(hover:hover){
+  .credits a:hover .channel{border-color:#fff}
+  .credits a:hover .channel .ico{transform:translate(2px,-2px)}
+  #channels [data-close]:hover{transform:scale(1.12)}
+}
+#channels[open] .credits a{animation:appear .38s cubic-bezier(.2,.78,.28,1) backwards}
+#channels[open] .credits a+a{animation-delay:.045s}
+@media(max-width:540px){
+  .credits a{gap:10px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #channels{padding-top:calc(var(--t) + 8px);padding-bottom:var(--b)}
+  .credits{gap:clamp(18px,7dvh,36px);padding:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .credits strong{font-size:clamp(1.16rem,3.65vw,2.1rem)}
+  .credits .role{font-size:clamp(.75rem,2.15vw,1rem)}
+  .credits .channel{margin-top:auto;font-size:.92rem}
+  .credits a{gap:9px;height:100%}
+}
+@media(max-height:590px) and (orientation:portrait){
+  .credits{gap:26px;padding-bottom:8px}
+  .credits a{gap:8px}
 }

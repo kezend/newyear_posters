@@ -33,7 +33,7 @@ const stepTime=new Map();
 const direction={KeyW:[1,0],KeyS:[-1,0],KeyA:[0,-1],KeyD:[0,1],ArrowUp:[1,0],ArrowDown:[-1,0]};
 let scene,ready=false,quiet=false,tour=0,toastTimer=0,openedFrom=null;
 const tiles=[];
-const head=$('credit').children,views=[$('formDialog'),$('index'),$('guide'),$('camera'),$('ar')];
+const head=$('credit').children,views=[$('channels'),$('formDialog'),$('index'),$('guide'),$('camera'),$('ar')];
 const panel=() => views.find(d=>d.open)||!$('options').hidden;
 const mobileViewer=()=>s.w<=920||s.w<=s.h;
 const fit=()=>{
@@ -209,14 +209,14 @@ function modal(el){
   interrupt();endGesture();emptyInput();blurHover();hideOptions();
   openedFrom=document.activeElement;
   el.showModal();
-  if(el===$('index'))el.scrollTop=0;
+  if(el===$('index')||el===$('channels'))el.scrollTop=0;
 }
 for(const el of views){
   el.querySelector('[data-close]').onclick=()=>el.close();
   el.onclick=e=>{
     if(e.target!==el)return;
     const r=el.getBoundingClientRect();
-    if(el===$('index')||el===$('formDialog')||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close();
+    if(el===$('channels')||el===$('index')||el===$('formDialog')||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close();
   }
   el.addEventListener('close',()=>{if(!panel()&&openedFrom&&openedFrom.isConnected&&!s.locked)openedFrom.focus({preventScroll:true})});
 }
@@ -381,6 +381,7 @@ $('leave').onclick=closeArt;
 $('plus').onclick=()=>zoomAt(c.zoom*1.39);
 $('minus').onclick=()=>zoomAt(c.zoom/1.39);
 $('fit').onclick=centerZoom;
+$('contacts').onclick=()=>modal($('channels'));
 $('catalog').onclick=()=>modal($('index'));
 function guide(){game.refresh();modal($('guide'))}
 $('help').onclick=guide;

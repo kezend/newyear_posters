@@ -7,8 +7,8 @@
 <title>Галерея киноплакатов</title>
 <meta name="description" content="Виртуальная прогулка среди десяти авторских плакатов к любимым зимним фильмам. Рассматривайте работы вблизи и управляйте галереей жестами.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=3b4ac0396e21">
-<script type="module" src="./gallery.min.js?v=37a5e2bddbeb" fetchpriority="high"></script>
+<link rel="stylesheet" href="./style.css?v=7e8f06b0f504">
+<script type="module" src="./gallery.min.js?v=a370bd3f0712" fetchpriority="high"></script>
 <link rel="preload" as="image" href="./assets/home.avif" fetchpriority="high">
 <link rel="preload" as="image" href="./assets/cars.avif" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="./assets/gates.avif" media="(min-aspect-ratio: 1/1)">
@@ -24,6 +24,7 @@
   <canvas id="magic" aria-hidden="true" hidden></canvas>
   <div id="loading" role="status">Загрузка выставки…</div>
   <header class="top chrome">
+    <button type="button" id="contacts" class="ctl" aria-label="Контакты" aria-haspopup="dialog" aria-controls="channels" data-icon="plane"></button>
     <nav id="modes" aria-label="Вид выставки">
       <button data-mode="gallery" aria-label="Галерея" aria-pressed="true"><span data-icon="orbit"></span></button>
       <button data-mode="posters" aria-label="Анимации" aria-pressed="false"><span data-icon="scenes"></span></button>
@@ -102,6 +103,22 @@
   <div id="target"></div>
   <div class="calButtons"><button id="skipCal" class="ctl">Пропустить</button><button class="ctl" id="stopCal">Выключить камеру</button></div>
 </section>
+<dialog id="channels" aria-label="Контакты">
+  <button class="ctl" type="button" data-close data-icon="close" aria-label="Закрыть контакты" autofocus></button>
+  <span id="channelHint" hidden>Канал в Telegram откроется в новой вкладке</span>
+  <div class="credits">
+    <a href="https://t.me/scholar_kebab" aria-describedby="channelHint" target="_blank" rel="noopener noreferrer">
+      <strong>Ярослав Субботин</strong>
+      <span class="role">Автор воркшопа, преподаватель<br>Школы дизайна НИУ ВШЭ</span>
+      <span class="channel">@scholar_kebab<span data-icon="outgoing"></span></span>
+    </a>
+    <a href="https://t.me/sakelta" aria-describedby="channelHint" target="_blank" rel="noopener noreferrer">
+      <strong>Марина Устиновская</strong>
+      <span class="role">Автор сайта</span>
+      <span class="channel">@sakelta<span data-icon="outgoing"></span></span>
+    </a>
+  </div>
+</dialog>
 <dialog id="formDialog" class="index" aria-labelledby="showsTitle">
   <div class="showPanel">
     <div class="showBar">
